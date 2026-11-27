@@ -1,0 +1,17 @@
+# Baseline + las 110 FE intrames + las 45 de la ampliacion (Anexo B) = 155 FE.
+# Sin canaritos. Walk-forward en 202104, 202105 y 202106 y Wilcoxon contra el baseline.
+hereda: "base.yaml"
+
+experimento:
+  nombre: "fe_todos_ext"
+  descripcion: "Baseline + 155 FE intrames (11 bloques + ampliacion), walk-forward 3 meses"
+
+meses:
+  walk_forward: 1
+
+pasos:
+  comparacion: 1
+
+fe_intrames:
+  bloques: {b1: 1, b2: 1, b3: 1, b4: 1, b5: 1, b6: 1, b7: 1, b8: 1, b9: 1, b10: 1, b11: 1}
+  ampliacion: 1

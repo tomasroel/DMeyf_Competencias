@@ -1,0 +1,6 @@
+# v3 - Baseline (pipeline de la v1), 6 primigenias, test 202106. Referencia de las comparaciones.
+hereda: "base.yaml"
+
+experimento:
+  nombre: "baseline"
+  descripcion: "v3: baseline, 6 primigenias, ensamble suavizado en 202106"

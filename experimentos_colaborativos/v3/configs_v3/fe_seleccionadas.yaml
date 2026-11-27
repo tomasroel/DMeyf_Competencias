@@ -1,0 +1,100 @@
+# v3 - Baseline + las FE seleccionadas.
+# Lista: las 78 FE de la hoja 'fe_pablo_pasan_filtro' de analisis/corrida_v1_original/fe_pasan_filtro.ods
+# (las que Pablo indico que pasan el filtro de canaritos de los bloques, corrida v1, test 202106).
+hereda: "base.yaml"
+
+experimento:
+  nombre: "fe_seleccionadas"
+  descripcion: "v3: baseline + 78 FE intrames seleccionadas (lista de Pablo), 202106"
+
+# Las primigenias de este experimento. Se corren en paralelo, una por VM, con los configs
+# fe_seleccionadas_p<P>.yaml; este config se usa al final para juntar las corridas y comparar
+# (ver README_v3.md, "Correr en paralelo"). Para sumar primigenias: agregarlas aca y crear su config _p<P>.
+primigenias: [727777, 773777, 775777]
+
+fe_intrames:
+  features_extra:
+    - fe_b1_flag_cobra_sueldo
+    - fe_b1_ing_share_sueldo
+    - fe_b1_ing_sueldo
+    - fe_b1_ing_total
+    - fe_b1_ing_total_pct_pares
+    - fe_b1_n_fuentes_ingreso
+    - fe_b1_transf_rec_sobre_sueldo
+    - fe_b2_comisiones_sobre_saldo
+    - fe_b2_egr_integral
+    - fe_b2_egr_sin_tc
+    - fe_b2_egr_sin_transferencias
+    - fe_b2_egr_sobre_saldo
+    - fe_b2_egr_total
+    - fe_b2_egr_total_pct_pares
+    - fe_b2_share_efectivo
+    - fe_b2_share_transferencias
+    - fe_b3_ctrx_quarter_norm
+    - fe_b3_ctrx_quarter_pct_pares
+    - fe_b3_n_canales_activos
+    - fe_b3_trx_total
+    - fe_b3_trx_total_pct_pares
+    - fe_b4_consumo_no_recurrente
+    - fe_b4_consumo_recurrente
+    - fe_b4_consumo_total
+    - fe_b4_consumo_total_pct_pares
+    - fe_b4_share_recurrente
+    - fe_b4_share_tc
+    - fe_b4_tc_cconsumos
+    - fe_b5_deuda_sobre_activos
+    - fe_b5_deuda_sobre_saldo
+    - fe_b5_deuda_total
+    - fe_b5_deuda_total_pct_pares
+    - fe_b5_prest_personal_prom
+    - fe_b5_prest_prom
+    - fe_b5_prest_sobre_sueldo
+    - fe_b6_forex_buy_sobre_ingreso
+    - fe_b6_patrimonio_banco
+    - fe_b6_patrimonio_pct_pares
+    - fe_b7_cproductos_pct_pares
+    - fe_b7_deuda_tc_por_tarjeta
+    - fe_b7_n_familias_producto
+    - fe_b7_saldo_ahorro_por_cuenta
+    - fe_b7_saldo_cuentas_pct_pares
+    - fe_b7_saldo_cuentas_sobre_deuda
+    - fe_b7_saldo_prom_por_cuenta
+    - fe_b7_share_ahorro
+    - fe_b7_tc_cant
+    - fe_b7_tc_vencimiento_min
+    - fe_b8_activos_sobre_deuda
+    - fe_b8_ahorro_neto
+    - fe_b8_ahorro_sobre_ing
+    - fe_b8_ahorro_sobre_saldo
+    - fe_b8_comisiones_sobre_ing
+    - fe_b8_compromisos_fijos_sobre_ing
+    - fe_b8_consumo_sobre_ing
+    - fe_b8_deuda_sobre_ing
+    - fe_b8_ing_sobre_egr
+    - fe_b8_saldo_meses_sueldo
+    - fe_b8_saldo_sobre_egr
+    - fe_b8_saldo_sobre_fijos
+    - fe_b8_tc_deuda_sobre_sueldo
+    - fe_b9_dias_mora_max
+    - fe_b9_tc_pago_pesos_sobre_saldo
+    - fe_b9_tc_pagos_pesos_total
+    - fe_b9_tc_saldo_max
+    - fe_b9_tc_saldo_pesos_total
+    - fe_b9_tc_saldo_total
+    - fe_b9_tc_status_max
+    - fe_b10_comision_mant_por_producto
+    - fe_b10_margen_total
+    - fe_b10_rent_annual_pct_pares
+    - fe_b10_rent_mes_vs_anual
+    - fe_b10_rent_pct_pares
+    - fe_b10_rent_por_producto
+    - fe_b10_rent_sobre_patrimonio
+    - fe_b10_share_comisiones
+    - fe_b10_share_margen_pasivo
+    - fe_b11_share_digital
+
+pasos:
+  comparacion: 0        # sin comparacion: se compara aparte, con los resultados bajados
+
+controles:
+  exigir_fe: 1

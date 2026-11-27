@@ -1,0 +1,10 @@
+# Paso 1 - Baseline (referencia de todas las comparaciones)
+# Sin FE intrames, sin canaritos. Walk-forward en 202104, 202105 y 202106.
+hereda: "base.yaml"
+
+experimento:
+  nombre: "baseline"
+  descripcion: "Paso 1: baseline de la catedra, walk-forward 3 meses"
+
+meses:
+  walk_forward: 1

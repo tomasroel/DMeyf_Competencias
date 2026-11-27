@@ -1,0 +1,206 @@
+# =============================================================================
+# base.yaml - VERSION 3: la v1 + salida de Gustavo (ensamble suavizado) + 6 primigenias
+# =============================================================================
+# Igual al configs/base.yaml de la v1 salvo: primigenias (6 corridas), semillas.cantidad 10,
+# solo 202106, ganancia.suavizado, comparacion unilateral, outputs_v3 y controles.exigir_fe.
+# =============================================================================
+# Cada corrida usa un YAML de override (baseline.yaml, fe_todos.yaml, bloque_01.yaml, ...)
+# que hereda de este archivo y solo cambia lo necesario.
+# El merge es profundo: en el override se escribe solo la rama que cambia.
+#
+# Convencion de flags: 1 = encendido, 0 = apagado.
+#
+# REGLA: el baseline solo se toca en la parte del experimento (fe_intrames y canaritos).
+# Todo lo demas (meses, BO, hiperparametros, semillas, undersampling, cortes) es igual
+# para el baseline y para todas las variantes.
+# =============================================================================
+
+experimento:
+  nombre: "SIN_NOMBRE"        # subcarpeta de outputs. Se define en cada override.
+  descripcion: ""
+
+# ---- rutas (en la VM) -------------------------------------------------------
+rutas:
+  raiz: "~/buckets/b1/experimentos_col"
+  datasets: "datasets"                          # <raiz>/datasets
+  dataset_archivo: "competencia_02_crudo.csv.gz"
+  dataset_url: "https://storage.googleapis.com/open-courses/dmeyf2026-9c6f/competencia_02_crudo.csv.gz"
+  outputs: "outputs_v3"                         # <raiz>/outputs_v3/<experimento.nombre> (separado de v1 y v2)
+
+# ---- pasos del pipeline (1 = se corre, 0 = no) --------------------------------
+pasos:
+  data_quality: 1           # baseline: variables todo-cero y sin NA en un mes pasan a NA en ese mes
+  lags: 1                   # baseline: lags y deltas de orden 1 y 2
+  canaritos: 0              # paso 3: agrega variables de ruido (sin lags)
+  bo: 1                     # optimizacion bayesiana, una por mes de test
+  entrenamiento_final: 1    # 10 semillas por mes de test + ganancia
+  comparacion: 0            # Wilcoxon contra el experimento de comparacion.contra
+  filtro_canaritos: 0       # paso 3: que features superan al canarito de referencia
+  permutacion: 0            # paso 3: importancia por permutacion en el mes de test (requiere canaritos)
+
+# ---- meses ---------------------------------------------------------------------
+meses:
+  primer_mes_train: 201901        # inicio del entrenamiento (y de la BO), igual para todos los meses de test
+  gap: 1                          # meses entre el ultimo de entrenamiento y el de test
+  walk_forward: 0                 # v3: siempre 0 (solo 202106)
+  test_un_mes: [202106]
+  test_walk_forward: [202104, 202105, 202106]
+  # con gap 1: test 202106 -> gap 202105 -> entrenamiento 201901..202104
+
+# ---- clase -------------------------------------------------------------------------
+clase:
+  positivas: ["BAJA+1", "BAJA+2"]   # clase01 = 1 para entrenar (como el 1_0)
+  ganancia_cuenta: "BAJA+2"         # solo estas suman en la ganancia
+
+# ---- semillas -----------------------------------------------------------------
+# Una corrida completa (BO + modelos) por primigenia. Cada una define la particion, el undersampling
+# y el diseno de la BO y sortea las semillas de sus modelos. Las mismas para todos los experimentos.
+primigenias: [911341, 727777, 773777, 775777, 777737, 787777]
+
+semillas:
+  cantidad: 10                # modelos del ensamble de cada corrida (primos sorteados con la primigenia)
+
+# ---- data quality (baseline) --------------------------------------------------
+data_quality:
+  excluir: ["numero_de_cliente", "foto_mes", "clase_ternaria"]
+
+# ---- FE historico (baseline) --------------------------------------------------
+lags:
+  ordenes: [1, 2]
+  # delta1 = x - lag1, delta2 = lag1 - lag2 (como en la comp. 1). La slide del baseline no da formula.
+  excluir: ["numero_de_cliente", "foto_mes", "clase_ternaria"]
+
+# ---- FE intrames (EL EXPERIMENTO) -----------------------------------------------
+# Las features se calculan despues del data quality y antes de los lags.
+# Entran al modelo las de los bloques encendidos + las de features_extra.
+fe_intrames:
+  bloques:
+    b1: 0     # ingresos
+    b2: 0     # egresos
+    b3: 0     # transacciones / movimientos
+    b4: 0     # consumos
+    b5: 0     # prestamos
+    b6: 0     # inversiones
+    b7: 0     # productos / cuentas
+    b8: 0     # ratios cruzados
+    b9: 0     # tarjetas de credito
+    b10: 0    # rentabilidad
+    b11: 0    # engagement digital
+  features_extra: []      # nombres fe_b#_... sueltos (paso 4: lista de features seleccionadas)
+  # 1 = cada bloque encendido suma sus variables de ampliacion (Anexo B: b2, b4, b9 x 10; b5, b7, b8 x 5).
+  # 0 = solo las 10 originales (fe_todos y paso 4 quedan en 0: las sueltas van por features_extra)
+  ampliacion: 0
+  # cohortes de los _pct_pares: tramos [a, b) de edad (anios) y antiguedad (meses)
+  pares:
+    cortes_edad: [30, 40, 50, 65]
+    cortes_antiguedad: [12, 36, 120, 240]
+
+# ---- canaritos (paso 3) ----------------------------------------------------------
+canaritos:
+  cantidad: 20
+  # semilla PROPIA de los canaritos. NO puede ser la primigenia ni una de las 10 semillas:
+  # con la primigenia, canarito_01 sale identico al runif del undersampling de la BO y la BO
+  # "aprende" que canarito_01 > 0.1 implica baja (fuga detectada en la prueba local).
+  semilla: 271829
+  prefijo: "canarito_"
+  # una feature pasa si supera al canarito de referencia: "mediana" = la mediana de los canaritos
+  # (con 20, el promedio del 10.o y el 11.o); un numero k = el k-esimo mejor canarito
+  posicion_umbral: "mediana"
+
+# ---- importancia por permutacion (paso 3) -----------------------------------------
+# Con cada modelo final (cada semilla), ya entrenado: se desordenan las filas del mes de test
+# en un grupo de columnas, se vuelve a predecir y se mide cuanto caen la AUC y la ganancia maxima.
+# Grupos: cada FE con sus lags y deltas (un mismo reordenamiento para todas sus columnas),
+# el bloque entero (opcional) y cada canarito (referencia de ruido). Es solo informativa:
+# el filtro que decide es el de gain (filtro_canaritos).
+permutacion:
+  repeticiones: 1         # reordenamientos por grupo y semilla (cada uno es una prediccion del mes de test)
+  semilla: 577215         # semilla propia de los reordenamientos (se le suma el numero de semilla del modelo)
+  bloque_entero: 1        # 1 = ademas permuta todas las FE de cada bloque juntas como un grupo
+
+# ---- undersampling ----------------------------------------------------------------
+# fraccion de los CONTINUA que se conserva (las bajas quedan todas)
+undersampling:
+  bo_training: 0.1
+  bo_validacion: 0.1
+  final: 0.1              # cada semilla sortea su propia muestra
+
+# ---- optimizacion bayesiana -------------------------------------------------------
+bo:
+  iteraciones: 10           # evaluaciones totales
+  diseno_inicial: 6         # de las 10, cuantas son puntos al azar antes del modelo surrogate
+  training_pct: 70          # particion 70/30 estratificada por clase_ternaria
+  ksemillerio: 1            # baseline: un solo modelo por evaluacion
+  repe: 1                   # baseline: una sola repeticion
+  metrica: "auc"
+  acq_function: "ei"
+  acq_optimizer_evals: 1000
+  hiperparametros:          # rangos de busqueda (bordes)
+    num_iterations:          {tipo: "int", min: 64,    max: 4096}
+    num_leaves:              {tipo: "int", min: 16,    max: 2048}
+    min_sum_hessian_in_leaf: {tipo: "dbl", min: 1.0e-06, max: 0.1}
+  borde_tolerancia: 0.02    # aviso si el mejor valor cae a menos del 2% del borde
+
+# ---- LightGBM: parametros fijos (la BO pisa los de bo.hiperparametros) ---------
+lgbm:
+  boosting: "gbdt"
+  objective: "binary"
+  metric: "auc"
+  feature_pre_filter: false
+  first_metric_only: false
+  boost_from_average: true
+  force_row_wise: true
+  deterministic: true
+  verbosity: -100
+  num_threads: 0            # 0 = todos los nucleos
+  max_depth: -1
+  min_gain_to_split: 0.0
+  lambda_l1: 0.0
+  lambda_l2: 0.0
+  max_bin: 31
+  bagging_fraction: 1.0
+  pos_bagging_fraction: 1.0
+  neg_bagging_fraction: 1.0
+  is_unbalance: false
+  scale_pos_weight: 1.0
+  drop_rate: 0.1
+  max_drop: 50
+  skip_drop: 0.5
+  extra_trees: false
+  early_stopping: 0
+  min_data_in_leaf: 0           # fijo (baseline)
+  feature_fraction: 0.5         # fijo (baseline)
+  feature_fraction_bynode: 0.2  # fijo (baseline)
+  learning_rate: 0.005          # fijo (baseline)
+  num_iterations: 1000          # lo pisa la BO
+  num_leaves: 64                # lo pisa la BO
+  min_sum_hessian_in_leaf: 0.001  # lo pisa la BO
+
+# ---- ganancia -----------------------------------------------------------------------
+ganancia:
+  acierto: 1072500
+  envio: -27500
+  # METRICA (como Gustavo): maximo de la curva del ENSAMBLE suavizada con media movil centrada
+  suavizado: 1001
+  # metrica principal: maximo de la curva, por semilla
+  # metrica de robustez: promedio de la curva en estos cortes, por semilla
+  cortes:
+    desde: 8000
+    hasta: 17000
+    paso: 500
+
+# ---- importancia --------------------------------------------------------------------
+importancia:
+  top_grafico: 50
+
+# ---- comparacion (Wilcoxon pareado por semilla) ------------------------------------
+comparacion:
+  contra: []                  # experimentos de referencia (carpetas en outputs_v3). Se define en cada override.
+  alfa: 0.05
+  alternativa: "greater"       # H1: este experimento > el de referencia
+
+# ---- controles -------------------------------------------------------------------
+controles:
+  columnas_baseline: 762      # columnas para entrenar del baseline (PDF de la catedra)
+  exigir_fe: 0                # 1 = se frena si no entra ninguna FE intrames
+  verificar_config: 1         # 1 = si la carpeta ya tiene otro config, se frena (no mezcla corridas)

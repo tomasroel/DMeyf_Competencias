@@ -1,0 +1,17 @@
+# Paso 3 - Baseline + bloque 7 (10 originales + ampliacion del Anexo B) + 20 canaritos (exploratorio, solo 202106)
+hereda: "base.yaml"
+
+experimento:
+  nombre: "bloque_07"
+  descripcion: "Paso 3: baseline + bloque 7 con ampliacion + canaritos, test 202106"
+
+pasos:
+  canaritos: 1
+  comparacion: 1
+  filtro_canaritos: 1
+  permutacion: 1
+
+fe_intrames:
+  bloques:
+    b7: 1
+  ampliacion: 1   # suma las variables nuevas del bloque (Anexo B)

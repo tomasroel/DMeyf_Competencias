@@ -1,0 +1,13 @@
+# v3 - fe_seleccionadas, SOLO la primigenia 775777 (una VM). Todo lo demas sale de fe_seleccionadas.yaml.
+# Escribe en su propia carpeta (outputs_v3_paralelo/p775777/fe_seleccionadas) para que las VMs no pisen
+# archivos compartidos (log.txt, config_final.yaml, resultados.csv). Al terminar, se junta con
+# fe_seleccionadas.yaml (ver README_v3.md, "Correr en paralelo").
+hereda: "fe_seleccionadas.yaml"
+
+primigenias: [775777]
+
+rutas:
+  outputs: "outputs_v3_paralelo/p775777"
+
+pasos:
+  comparacion: 0        # se compara al juntar

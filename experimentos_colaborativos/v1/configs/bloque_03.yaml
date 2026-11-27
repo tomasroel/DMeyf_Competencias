@@ -1,0 +1,16 @@
+# Paso 3 - Baseline + bloque 3 + 20 canaritos (exploratorio, solo 202106)
+hereda: "base.yaml"
+
+experimento:
+  nombre: "bloque_03"
+  descripcion: "Paso 3: baseline + bloque 3 + canaritos, test 202106"
+
+pasos:
+  canaritos: 1
+  comparacion: 1
+  filtro_canaritos: 1
+  permutacion: 1
+
+fe_intrames:
+  bloques:
+    b3: 1

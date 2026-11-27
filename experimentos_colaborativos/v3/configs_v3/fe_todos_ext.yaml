@@ -1,0 +1,19 @@
+# v3 - Baseline + las 110 FE intrames + las 45 de la ampliacion (Anexo B) = 155 FE.
+hereda: "base.yaml"
+
+experimento:
+  nombre: "fe_todos_ext"
+  descripcion: "v3: baseline + 155 FE intrames (11 bloques + ampliacion), 6 primigenias, 202106"
+
+fe_intrames:
+  bloques: {b1: 1, b2: 1, b3: 1, b4: 1, b5: 1, b6: 1, b7: 1, b8: 1, b9: 1, b10: 1, b11: 1}
+  ampliacion: 1
+
+pasos:
+  comparacion: 1
+
+comparacion:
+  contra: ["baseline"]
+
+controles:
+  exigir_fe: 1
